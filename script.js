@@ -342,9 +342,18 @@ function formatNum(n) {
 }
 
 function randomInt(maxExclusive) {
-  const array = new Uint32Array(1);
-  crypto.getRandomValues(array);
-  return array[0] % maxExclusive;
+  if (maxExclusive <= 0) return 0;
+  if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+    const maxValid = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+    const array = new Uint32Array(1);
+    let val = 0;
+    do {
+      window.crypto.getRandomValues(array);
+      val = array[0];
+    } while (val >= maxValid);
+    return val % maxExclusive;
+  }
+  return Math.floor(Math.random() * maxExclusive);
 }
 
 function buildFrequencyMap(draws, maxNum) {
@@ -427,7 +436,7 @@ function pickWeightedSpecialNumber() {
 }
 
 function parseTargetDraw() {
-  const rawMain = targetMainInput.value.trim();
+  const rawMain = targetMainInput ? targetMainInput.value.trim() : "";
   if (!rawMain) return null;
 
   const parsedMain = rawMain
@@ -438,7 +447,7 @@ function parseTargetDraw() {
   const uniqueMain = [...new Set(parsedMain)];
   if (uniqueMain.length !== 5) return null;
 
-  const rawSpecial = Number(targetSpecialInput.value);
+  const rawSpecial = targetSpecialInput ? Number(targetSpecialInput.value) : NaN;
   const validSpecial =
     Number.isInteger(rawSpecial) && rawSpecial >= 1 && rawSpecial <= 12
       ? rawSpecial
@@ -456,6 +465,7 @@ function evaluateAgainstTarget(mainNumbers, specialNum, target) {
 }
 
 function updateMatchSummary(mainNumbers, specialNum) {
+  if (!matchSummaryEl) return;
   const target = parseTargetDraw();
   if (!target) {
     matchSummaryEl.textContent =
@@ -474,6 +484,7 @@ function updateMatchSummary(mainNumbers, specialNum) {
 }
 
 function addHistory(mainNumbers, specialNum) {
+  if (!historyList) return;
   const li = document.createElement("li");
   const timeStr = new Date().toLocaleTimeString("vi-VN");
   const maxHistMatch = maxMatchWithHistory(mainNumbers);
@@ -500,41 +511,49 @@ function addHistory(mainNumbers, specialNum) {
   historyList.prepend(li);
 }
 
-spinBtn.addEventListener("click", () => {
-  if (isSpinning) return;
-  isSpinning = true;
-  spinBtn.disabled = true;
+if (spinBtn) {
+  spinBtn.addEventListener("click", () => {
+    if (isSpinning) return;
+    isSpinning = true;
+    spinBtn.disabled = true;
 
-  mainBallsEl.forEach((b) => b.classList.add("rolling"));
-  specialBallEl.classList.add("rolling");
+    mainBallsEl.forEach((b) => b.classList.add("rolling"));
+    if (specialBallEl) specialBallEl.classList.add("rolling");
 
-  const rollInterval = setInterval(() => {
-    mainBallsEl.forEach((b) => {
-      b.textContent = formatNum(randomInt(35) + 1);
-    });
-    specialBallEl.textContent = formatNum(randomInt(12) + 1);
-  }, 70);
+    const rollInterval = setInterval(() => {
+      mainBallsEl.forEach((b) => {
+        b.textContent = formatNum(randomInt(35) + 1);
+      });
+      if (specialBallEl) {
+        specialBallEl.textContent = formatNum(randomInt(12) + 1);
+      }
+    }, 70);
 
-  setTimeout(() => {
-    clearInterval(rollInterval);
-    const finalMain = pickWeightedFiveNumbers();
-    const finalSpecial = pickWeightedSpecialNumber();
+    setTimeout(() => {
+      clearInterval(rollInterval);
+      const finalMain = pickWeightedFiveNumbers();
+      const finalSpecial = pickWeightedSpecialNumber();
 
-    mainBallsEl.forEach((b, index) => {
-      b.classList.remove("rolling");
-      b.textContent = formatNum(finalMain[index]);
-    });
+      mainBallsEl.forEach((b, index) => {
+        b.classList.remove("rolling");
+        b.textContent = formatNum(finalMain[index]);
+      });
 
-    specialBallEl.classList.remove("rolling");
-    specialBallEl.textContent = formatNum(finalSpecial);
+      if (specialBallEl) {
+        specialBallEl.classList.remove("rolling");
+        specialBallEl.textContent = formatNum(finalSpecial);
+      }
 
-    updateMatchSummary(finalMain, finalSpecial);
-    addHistory(finalMain, finalSpecial);
-    isSpinning = false;
-    spinBtn.disabled = false;
-  }, 1300);
-});
+      updateMatchSummary(finalMain, finalSpecial);
+      addHistory(finalMain, finalSpecial);
+      isSpinning = false;
+      spinBtn.disabled = false;
+    }, 1300);
+  });
+}
 
-clearBtn.addEventListener("click", () => {
-  historyList.innerHTML = "";
-});
+if (clearBtn) {
+  clearBtn.addEventListener("click", () => {
+    if (historyList) historyList.innerHTML = "";
+  });
+}
