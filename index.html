@@ -3,33 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quay Xổ Số 5/35</title>
+  <title>Quay Số Vietlott 5/35 Mô Phỏng</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="container">
-    <h1>QUAY SỐ 5 / 35</h1>
-    <p class="subtitle">Chọn 5 số ngẫu nhiên từ 01 đến 35 (không trùng)</p>
+  <main class="app">
+    <h1>Quay Số Vietlott 5/35</h1>
+    <p class="subtitle">Mô phỏng theo tần suất lịch sử (520 kỳ · 5 số 01–35 &amp; Số ĐB 01–12)</p>
 
-    <div id="balls" class="balls">
-      <div class="ball">--</div>
-      <div class="ball">--</div>
-      <div class="ball">--</div>
-      <div class="ball">--</div>
-      <div class="ball">--</div>
+    <section class="balls-stage" aria-label="Kết quả quay số">
+      <div class="main-balls">
+        <span class="main-ball">--</span>
+        <span class="main-ball">--</span>
+        <span class="main-ball">--</span>
+        <span class="main-ball">--</span>
+        <span class="main-ball">--</span>
+      </div>
+      <div class="special-wrap">
+        <span class="special-label">Đặc biệt</span>
+        <span id="specialBall" class="special-ball">--</span>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button id="spinBtn" type="button" class="btn-spin">Quay ngay</button>
+      <button id="clearBtn" type="button" class="btn-clear">Xóa lịch sử</button>
     </div>
 
-    <div class="actions">
-      <button id="spinBtn" type="button">Quay số</button>
-      <button id="clearBtn" type="button" class="secondary">Xóa lịch sử</button>
-    </div>
+    <section class="history-section" aria-label="Lịch sử quay">
+      <h2>Lịch sử lần quay này</h2>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
+  </main>
 
-    <div class="history-box">
-      <h2>Lịch sử quay</h2>
-      <ul id="historyList"></ul>
-    </div>
-  </div>
-
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
