@@ -5,7 +5,6 @@ const clearBtn = document.getElementById("clearBtn");
 const historyList = document.getElementById("historyList");
 
 let isSpinning = false;
-const MAX_ALLOWED_MATCH = 3;
 
 // 1.033 kỳ Lotto 5/35 (5 số chính từ 01 đến 35)
 const PAST_DRAWS = [
@@ -381,7 +380,7 @@ function maxMatchWithHistory(numbers) {
   return maxMatch;
 }
 
-function drawCandidateFiveNumbers() {
+function pickWeightedFiveNumbers() {
   const candidates = Array.from({ length: 35 }, (_, i) => i + 1);
   const picked = [];
 
@@ -405,28 +404,6 @@ function drawCandidateFiveNumbers() {
   }
 
   return picked.sort((a, b) => a - b);
-}
-
-function pickWeightedFiveNumbers() {
-  const maxAttempts = 1000;
-  let bestCandidate = [];
-  let bestMatch = Infinity;
-
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    const candidate = drawCandidateFiveNumbers();
-    const match = maxMatchWithHistory(candidate);
-
-    if (match <= MAX_ALLOWED_MATCH) {
-      return candidate;
-    }
-
-    if (match < bestMatch) {
-      bestMatch = match;
-      bestCandidate = candidate;
-    }
-  }
-
-  return bestCandidate;
 }
 
 function pickWeightedSpecialNumber() {
