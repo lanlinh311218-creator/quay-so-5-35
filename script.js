@@ -5,6 +5,7 @@ const clearBtn = document.getElementById("clearBtn");
 const historyList = document.getElementById("historyList");
 
 let isSpinning = false;
+const MAX_ALLOWED_MATCH = 3;
 
 // 1.033 kỳ Lotto 5/35 (5 số chính từ 01 đến 35)
 const PAST_DRAWS = [
@@ -359,7 +360,28 @@ function buildFrequencyMap(draws, maxNum) {
 const mainFreqMap = buildFrequencyMap(PAST_DRAWS, 35);
 const specialFreqMap = buildFrequencyMap(SPECIAL_PAST, 12);
 
-function pickWeightedFiveNumbers() {
+function countMatches(numbers, draw) {
+  const setA = new Set(numbers);
+  let match = 0;
+  draw.forEach((n) => {
+    if (setA.has(n)) match += 1;
+  });
+  return match;
+}
+
+function maxMatchWithHistory(numbers) {
+  let maxMatch = 0;
+  for (let i = 0; i < PAST_DRAWS.length; i++) {
+    const match = countMatches(numbers, PAST_DRAWS[i]);
+    if (match > maxMatch) {
+      maxMatch = match;
+      if (maxMatch === 5) break;
+    }
+  }
+  return maxMatch;
+}
+
+function drawCandidateFiveNumbers() {
   const candidates = Array.from({ length: 35 }, (_, i) => i + 1);
   const picked = [];
 
@@ -385,6 +407,28 @@ function pickWeightedFiveNumbers() {
   return picked.sort((a, b) => a - b);
 }
 
+function pickWeightedFiveNumbers() {
+  const maxAttempts = 1000;
+  let bestCandidate = [];
+  let bestMatch = Infinity;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const candidate = drawCandidateFiveNumbers();
+    const match = maxMatchWithHistory(candidate);
+
+    if (match <= MAX_ALLOWED_MATCH) {
+      return candidate;
+    }
+
+    if (match < bestMatch) {
+      bestMatch = match;
+      bestCandidate = candidate;
+    }
+  }
+
+  return bestCandidate;
+}
+
 function pickWeightedSpecialNumber() {
   const candidates = Array.from({ length: 12 }, (_, i) => i + 1);
   const weights = candidates.map((num) => 1 + (specialFreqMap[num] || 0) * 2);
@@ -396,21 +440,6 @@ function pickWeightedSpecialNumber() {
     if (r < 0) return candidates[idx];
   }
   return candidates[0];
-}
-
-function maxMatchWithHistory(numbers) {
-  const setA = new Set(numbers);
-  let maxMatch = 0;
-
-  PAST_DRAWS.forEach((draw) => {
-    let match = 0;
-    draw.forEach((n) => {
-      if (setA.has(n)) match += 1;
-    });
-    if (match > maxMatch) maxMatch = match;
-  });
-
-  return maxMatch;
 }
 
 function addHistory(mainNumbers, specialNum) {
