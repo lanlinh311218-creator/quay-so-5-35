@@ -1,41 +1,62 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quay Số Vietlott 5/35</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vietlott Lotto 5/35</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="app">
-    <h1>Quay Số Vietlott 5/35</h1>
-    <p class="subtitle">5 số chính (01–35) &amp; Số Đặc Biệt (01–12) · Dữ liệu 1.033 kỳ</p>
+<main>
+  <h1>Vietlott Lotto 5/35</h1>
+  <p class="note">Kết quả quay số là ngẫu nhiên. Trang này chỉ dùng để lưu trữ, thống kê và đối chiếu vé, không dự đoán được kỳ sau.</p>
 
-    <section class="balls-stage" aria-label="Kết quả quay số">
-      <div class="main-balls">
-        <span class="main-ball">--</span>
-        <span class="main-ball">--</span>
-        <span class="main-ball">--</span>
-        <span class="main-ball">--</span>
-        <span class="main-ball">--</span>
-      </div>
-      <div class="special-wrap">
-        <span class="special-label">Đặc biệt</span>
-        <span id="specialBall" class="special-ball">--</span>
-      </div>
-    </section>
-
-    <div class="controls">
-      <button id="spinBtn" type="button" class="btn-spin">Quay ngay</button>
-      <button id="clearBtn" type="button" class="btn-clear">Xóa lịch sử</button>
+  <section>
+    <h2>1. Dữ liệu</h2>
+    <p>Trang tự đọc <code>data/raw.txt</code>. Muốn thêm kỳ mới (1035, 1036...), dán vào ô dưới rồi bấm xử lý:</p>
+    <textarea id="extra" rows="5" placeholder="28/11/2026&#9;01035&#10;0102030405|06"></textarea>
+    <div class="row">
+      <button id="btnBuild">Xử lý dữ liệu</button>
+      <button id="btnCsv">Tải CSV</button>
     </div>
+    <pre id="report">Đang tải...</pre>
+  </section>
 
-    <section class="history-section" aria-label="Lịch sử quay">
-      <h2>Lịch sử lần quay này</h2>
-      <ul id="historyList" class="history-list"></ul>
-    </section>
-  </main>
+  <section>
+    <h2>2. Thống kê</h2>
+    <h3>Số chính (01-35)</h3>
+    <div id="mainStats" class="grid"></div>
+    <h3>Số đặc biệt (01-12)</h3>
+    <div id="spStats" class="grid"></div>
+    <p class="small">Mỗi ô: số, số lần về, số kỳ chưa về. Chỉ mang tính tham khảo.</p>
+  </section>
 
-  <script src="script.js" defer></script>
+  <section>
+    <h2>3. Kiểm tra vé</h2>
+    <p>Nhập 5 số chính rồi số đặc biệt, ví dụ <code>03 12 18 27 33 | 07</code></p>
+    <div class="row">
+      <input id="ticket" placeholder="03 12 18 27 33 | 07">
+      <button id="btnCheck">Đối chiếu</button>
+    </div>
+    <pre id="checkOut"></pre>
+  </section>
+
+  <section>
+    <h2>4. Sinh bộ số ngẫu nhiên</h2>
+    <div class="row">
+      <input id="qty" type="number" min="1" max="50" value="5">
+      <button id="btnGen">Sinh số</button>
+    </div>
+    <pre id="genOut"></pre>
+  </section>
+
+  <section>
+    <h2>5. Backtest</h2>
+    <p>Thử chiến lược "chọn 5 số về nhiều nhất từ các kỳ trước" trên từng kỳ lịch sử, so với chọn ngẫu nhiên.</p>
+    <button id="btnTest">Chạy backtest</button>
+    <pre id="testOut"></pre>
+  </section>
+</main>
+<script src="script.js"></script>
 </body>
 </html>
