@@ -10,7 +10,16 @@
 <main>
   <h1>Vietlott Lotto 5/35</h1>
   <p class="note">Kết quả quay số là ngẫu nhiên. Trang này chỉ dùng để lưu trữ, thống kê và đối chiếu vé, không dự đoán được kỳ sau.</p>
-
+<section>
+    <h2>1. Dữ liệu</h2>
+    <p>Đã nhúng sẵn 1034 kỳ trong <code>script.js</code>. Muốn thêm kỳ mới (1035, 1036...), dán mỗi kỳ một dòng theo thứ tự rồi bấm xử lý:</p>
+    <textarea id="extra" rows="4" placeholder="0102030405|06&#10;0708091011|12"></textarea>
+    <div class="row">
+      <button id="btnBuild">Xử lý dữ liệu</button>
+      <button id="btnCsv">Tải CSV</button>
+    </div>
+    <pre id="report">Đang tải...</pre>
+  </section>
   <section>
     <h2>1. Dữ liệu</h2>
     <p>Trang tự đọc <code>data/raw.txt</code>. Muốn thêm kỳ mới (1035, 1036...), dán vào ô dưới rồi bấm xử lý:</p>
