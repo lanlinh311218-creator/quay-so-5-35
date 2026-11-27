@@ -469,7 +469,7 @@ function updateMatchSummary(mainNumbers, specialNum) {
   const target = parseTargetDraw();
   if (!target) {
     matchSummaryEl.textContent =
-      "Nhập đủ 5 số chính (01–35) của kỳ 1045 ở ô phía trên để tự động dò khớp.";
+      "Nhập đủ 5 số chính (01–35) của kỳ mục tiêu ở ô phía trên để tự động dò khớp.";
     return;
   }
 
