@@ -3,77 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mô phỏng &amp; dò khớp Vietlott 5/35</title>
+  <title>Quay Số Vietlott 5/35</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="container">
-    <header class="header">
-      <h1>Mô phỏng quay số &amp; dò khớp Vietlott 5/35</h1>
-      <p class="subtitle">
-        Công cụ quay số mô phỏng theo tần suất lịch sử, thống kê mức trùng và đối chiếu bộ số.
-      </p>
-    </header>
+  <main class="app">
+    <h1>Quay Số Vietlott 5/35</h1>
+    <p class="subtitle">5 số chính (01–35) &amp; Số Đặc Biệt (01–12) · Dữ liệu 1.034 kỳ</p>
 
-    <section class="panel draw-panel" aria-label="Bảng quay số">
-      <div class="balls-row">
-        <div class="main-group">
-          <span class="group-label">5 số chính (01–35)</span>
-          <div class="balls-list">
-            <span class="ball main-ball">--</span>
-            <span class="ball main-ball">--</span>
-            <span class="ball main-ball">--</span>
-            <span class="ball main-ball">--</span>
-            <span class="ball main-ball">--</span>
-          </div>
-        </div>
-
-        <div class="special-group">
-          <span class="group-label">Số đặc biệt (01–12)</span>
-          <span id="specialBall" class="ball special-ball">--</span>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button id="spinBtn" type="button" class="btn btn-primary">Quay ngay</button>
-        <button id="clearBtn" type="button" class="btn btn-secondary">Xóa lịch sử</button>
+    <section class="target-box" aria-label="Dò kết quả kỳ mục tiêu">
+      <label for="targetMainInput" class="target-label">Bộ số kỳ 1045 (5 số chính 01–35, cách nhau dấu phẩy/cách)</label>
+      <div class="target-row">
+        <input id="targetMainInput" type="text" placeholder="Ví dụ: 02, 13, 23, 32, 33" />
+        <input id="targetSpecialInput" type="number" min="1" max="12" placeholder="ĐB (01–12)" aria-label="Số đặc biệt kỳ 1045" />
       </div>
     </section>
 
-    <section class="panel target-panel" aria-label="Dò khớp bộ số">
-      <h2>Dò khớp bộ số kỳ cần đối chiếu</h2>
-      <div class="target-grid">
-        <div class="field">
-          <label for="targetMainInput">5 số chính (cách nhau bằng dấu phẩy hoặc khoảng trắng)</label>
-          <input
-            id="targetMainInput"
-            type="text"
-            placeholder="Ví dụ: 02, 13, 23, 32, 33"
-            autocomplete="off"
-          />
-        </div>
-        <div class="field field-special">
-          <label for="targetSpecialInput">Số đặc biệt (01–12)</label>
-          <input
-            id="targetSpecialInput"
-            type="number"
-            min="1"
-            max="12"
-            placeholder="08"
-          />
-        </div>
+    <section class="balls-stage" aria-label="Kết quả quay số">
+      <div class="main-balls">
+        <span class="main-ball">--</span>
+        <span class="main-ball">--</span>
+        <span class="main-ball">--</span>
+        <span class="main-ball">--</span>
+        <span class="main-ball">--</span>
       </div>
-      <p id="matchSummary" class="match-summary">
-        Nhập đủ 5 số chính (01–35) của kỳ cần dò khớp ở ô phía trên.
-      </p>
+      <div class="special-wrap">
+        <span class="special-label">Đặc biệt</span>
+        <span id="specialBall" class="special-ball">--</span>
+      </div>
+      <p id="matchSummary" class="match-summary">Nhập bộ số kỳ 1045 ở trên để dò khớp sau mỗi lượt quay.</p>
     </section>
 
-    <section class="panel history-panel" aria-label="Lịch sử quay">
-      <h2>Lịch sử các lần quay</h2>
+    <div class="controls">
+      <button id="spinBtn" type="button" class="btn-spin">Quay ngay</button>
+      <button id="clearBtn" type="button" class="btn-clear">Xóa lịch sử</button>
+    </div>
+
+    <section class="history-section" aria-label="Lịch sử quay">
+      <h2>Lịch sử lần quay này</h2>
       <ul id="historyList" class="history-list"></ul>
     </section>
   </main>
 
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
