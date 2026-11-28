@@ -3,149 +3,74 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quay Số &amp; Phân Tích 5/35 (Kỳ 1 - 1034)</title>
+  <title>Mô phỏng &amp; dò khớp Vietlott 5/35</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="container">
-    <header class="page-header">
-      <h1>Quay Số &amp; Gợi Ý Bộ Số 5/35</h1>
+    <header class="header">
+      <h1>Mô phỏng quay số &amp; dò khớp Vietlott 5/35</h1>
       <p class="subtitle">
-        Đã nạp sẵn dữ liệu từ kỳ 1 đến 1034 · Tự động loại trừ bộ số đã xuất hiện trong lịch sử quay.
+        Công cụ quay số mô phỏng theo tần suất lịch sử, thống kê mức trùng và đối chiếu bộ số.
       </p>
     </header>
 
-    <section class="panel spin-panel">
-      <div class="section-head">
-        <h2>Quay lồng cầu 5/35 + Số đặc biệt (01–12)</h2>
-        <span id="spinStatus" class="badge">Sẵn sàng quay</span>
-      </div>
-
-      <div class="machine-stage">
-        <div class="drum-group">
-          <span class="drum-label">5 số chính (01–35)</span>
-          <div id="spinMainBalls" class="balls-lg">
-            <span class="ball-lg">--</span>
-            <span class="ball-lg">--</span>
-            <span class="ball-lg">--</span>
-            <span class="ball-lg">--</span>
-            <span class="ball-lg">--</span>
+    <section class="panel draw-panel" aria-label="Bảng quay số">
+      <div class="balls-row">
+        <div class="main-group">
+          <span class="group-label">5 số chính (01–35)</span>
+          <div class="balls-list">
+            <span class="ball main-ball">--</span>
+            <span class="ball main-ball">--</span>
+            <span class="ball main-ball">--</span>
+            <span class="ball main-ball">--</span>
+            <span class="ball main-ball">--</span>
           </div>
         </div>
 
-        <div class="drum-group">
-          <span class="drum-label">Số đặc biệt (01–12)</span>
-          <div id="spinSpBall" class="balls-lg">
-            <span class="ball-lg sp">--</span>
-          </div>
+        <div class="special-group">
+          <span class="group-label">Số đặc biệt (01–12)</span>
+          <span id="specialBall" class="ball special-ball">--</span>
         </div>
       </div>
 
-      <p id="spinMeta" class="spin-meta">Nhấn "Quay ngay" để quay 1 bộ số mới chưa từng xuất hiện.</p>
-
-      <div class="spin-actions">
-        <button id="btnSpin" type="button" class="btn btn-primary btn-lg">Quay ngay</button>
-        <button id="btnAddToSuggestions" type="button" class="btn btn-secondary">Lưu vào danh sách gợi ý</button>
+      <div class="actions">
+        <button id="spinBtn" type="button" class="btn btn-primary">Quay ngay</button>
+        <button id="clearBtn" type="button" class="btn btn-secondary">Xóa lịch sử</button>
       </div>
     </section>
 
-    <section class="panel">
-      <h2>1. Dữ liệu các kỳ đã quay</h2>
-      <label for="rawDraws" class="sr-only">Nhập bổ sung dữ liệu các kỳ quay</label>
-      <textarea
-        id="rawDraws"
-        rows="6"
-        placeholder="Nhập thêm kỳ mới (nếu có), ví dụ:&#10;28/11/2026    01035&#10;0105122431|06"
-      ></textarea>
-
-      <div class="controls-row">
-        <label class="field">
-          <span>Kỳ mục tiêu:</span>
-          <input id="targetDraw" type="number" min="1" step="1" value="1035" />
-        </label>
-
-        <label class="field">
-          <span>Số bộ gợi ý:</span>
-          <input id="numSuggestions" type="number" min="1" max="20" step="1" value="10" />
-        </label>
-
-        <div class="btn-group">
-          <button id="btnRun" type="button" class="btn btn-primary">Chạy phân tích</button>
-          <button id="btnClear" type="button" class="btn btn-secondary">Xóa ô nhập</button>
+    <section class="panel target-panel" aria-label="Dò khớp bộ số">
+      <h2>Dò khớp bộ số kỳ cần đối chiếu</h2>
+      <div class="target-grid">
+        <div class="field">
+          <label for="targetMainInput">5 số chính (cách nhau bằng dấu phẩy hoặc khoảng trắng)</label>
+          <input
+            id="targetMainInput"
+            type="text"
+            placeholder="Ví dụ: 02, 13, 23, 32, 33"
+            autocomplete="off"
+          />
+        </div>
+        <div class="field field-special">
+          <label for="targetSpecialInput">Số đặc biệt (01–12)</label>
+          <input
+            id="targetSpecialInput"
+            type="number"
+            min="1"
+            max="12"
+            placeholder="08"
+          />
         </div>
       </div>
-
-      <p id="summaryLine" class="summary-line"></p>
+      <p id="matchSummary" class="match-summary">
+        Nhập đủ 5 số chính (01–35) của kỳ cần dò khớp ở ô phía trên.
+      </p>
     </section>
 
-    <section class="panel">
-      <div class="section-head">
-        <h2>2. Bộ số tham khảo cho kỳ mục tiêu</h2>
-        <span class="badge">Không khớp kết quả đã quay</span>
-      </div>
-      <div id="suggestionCards" class="cards-grid"></div>
-    </section>
-
-    <section class="panel">
-      <h2>3. Tra cứu nhanh theo mã kỳ</h2>
-      <div class="lookup-row">
-        <label class="field">
-          <span>Mã kỳ:</span>
-          <input id="lookupDraw" type="text" placeholder="Ví dụ: 01034 hoặc 1034" />
-        </label>
-        <button id="btnLookup" type="button" class="btn btn-secondary">Tra cứu</button>
-      </div>
-      <p id="lookupResult" class="lookup-result"></p>
-    </section>
-
-    <section class="panel">
-      <h2>4. Thống kê tần suất &amp; gan</h2>
-      <div class="tables-grid">
-        <div class="table-box">
-          <h3>Top tần suất — 5 số chính</h3>
-          <table id="tblMainFreq">
-            <thead>
-              <tr><th>Số</th><th>Tần suất</th><th>Gan</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-
-        <div class="table-box">
-          <h3>Top gan — 5 số chính</h3>
-          <table id="tblMainGan">
-            <thead>
-              <tr><th>Số</th><th>Gan</th><th>Tần suất</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-
-        <div class="table-box">
-          <h3>Top tần suất — Số đặc biệt</h3>
-          <table id="tblSpFreq">
-            <thead>
-              <tr><th>Số</th><th>Tần suất</th><th>Gan</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-
-        <div class="table-box">
-          <h3>Top gan — Số đặc biệt</h3>
-          <table id="tblSpGan">
-            <thead>
-              <tr><th>Số</th><th>Gan</th><th>Tần suất</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2>5. Kiểm tra dữ liệu &amp; kỳ thiếu</h2>
-      <ul id="auditList" class="audit-list"></ul>
+    <section class="panel history-panel" aria-label="Lịch sử quay">
+      <h2>Lịch sử các lần quay</h2>
+      <ul id="historyList" class="history-list"></ul>
     </section>
   </main>
 
