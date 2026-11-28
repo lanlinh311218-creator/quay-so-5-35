@@ -1192,7 +1192,19 @@ function pickWeighted(items, weights, rng) {
   return items[items.length - 1];
 }
 
-function buildSuggestions(stats, count, seed) {
+function buildHistoricalSets(draws) {
+  const fullCombos = new Set();
+  const mainOnlyCombos = new Set();
+  draws.forEach((row) => {
+    const mainSorted = [...row.main].sort((a, b) => a - b);
+    const mainKey = mainSorted.join(",");
+    mainOnlyCombos.add(mainKey);
+    fullCombos.add(`${mainKey}|${row.special}`);
+  });
+  return { fullCombos, mainOnlyCombos };
+}
+
+function buildSuggestions(stats, count, seed, historicalSets) {
   const rng = makeRng(seed);
   const mainItems = stats.mainStats.map((r) => r.num);
   const mainWeights = stats.mainStats.map((r) => 1 + r.freq * 0.1 + r.gan * 0.25);
@@ -1200,10 +1212,12 @@ function buildSuggestions(stats, count, seed) {
   const spWeights = stats.spStats.map((r) => 1 + r.freq * 0.1 + r.gan * 0.25);
 
   const output = [];
-  const seen = new Set();
+  const seenFull = new Set();
+  const seenMain = new Set();
   let tries = 0;
+  const maxTries = Math.max(4000, count * 800);
 
-  while (output.length < count && tries < count * 100) {
+  while (output.length < count && tries < maxTries) {
     tries += 1;
     const chosen = new Set();
     while (chosen.size < 5) {
@@ -1211,9 +1225,16 @@ function buildSuggestions(stats, count, seed) {
     }
     const mainSorted = Array.from(chosen).sort((a, b) => a - b);
     const special = pickWeighted(spItems, spWeights, rng);
-    const key = `${mainSorted.join(",")}|${special}`;
-    if (!seen.has(key)) {
-      seen.add(key);
+    const mainKey = mainSorted.join(",");
+    const fullKey = `${mainKey}|${special}`;
+
+    const isDupHistory =
+      historicalSets.fullCombos.has(fullKey) || historicalSets.mainOnlyCombos.has(mainKey);
+    const isDupCurrent = seenFull.has(fullKey) || seenMain.has(mainKey);
+
+    if (!isDupHistory && !isDupCurrent) {
+      seenFull.add(fullKey);
+      seenMain.add(mainKey);
       const odd = mainSorted.filter((x) => x % 2 === 1).length;
       const totalSum = mainSorted.reduce((a, b) => a + b, 0);
       output.push({ main: mainSorted, special, odd, even: 5 - odd, totalSum });
@@ -1254,7 +1275,8 @@ function lookupDraw() {
 
 function runAnalysis() {
   const rawText = document.getElementById("rawDraws").value;
-  const targetDraw = Number.parseInt(document.getElementById("targetDraw").value, 10) || 1036;
+  const targetInputEl = document.getElementById("targetDraw");
+  let targetDraw = Number.parseInt(targetInputEl.value, 10) || 1035;
   const count = Math.min(20, Math.max(1, Number.parseInt(document.getElementById("numSuggestions").value, 10) || 5));
 
   const { draws, issues } = parseDraws(rawText);
@@ -1262,6 +1284,11 @@ function runAnalysis() {
   drawMap = new Map(draws.map((d) => [d.draw, d]));
 
   const stats = computeStats(draws);
+  if (stats.maxDraw > 0 && targetDraw <= stats.maxDraw) {
+    targetDraw = stats.maxDraw + 1;
+    targetInputEl.value = String(targetDraw);
+  }
+
   const firstCode = draws.length ? pad5(draws[0].draw) : "—";
   const lastCode = draws.length ? pad5(draws[draws.length - 1].draw) : "—";
 
@@ -1270,7 +1297,8 @@ function runAnalysis() {
 
   const cardWrap = document.getElementById("suggestionCards");
   cardWrap.innerHTML = "";
-  const suggestions = buildSuggestions(stats, count, targetDraw + draws.length);
+  const historicalSets = buildHistoricalSets(draws);
+  const suggestions = buildSuggestions(stats, count, targetDraw + draws.length, historicalSets);
   suggestions.forEach((s, idx) => {
     const div = document.createElement("div");
     div.className = "card-set";
