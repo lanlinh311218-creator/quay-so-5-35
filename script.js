@@ -1,5 +1,6 @@
 const DATE_RE = /^\d{2}\/\d{2}\/\d{4}$/;
 const DRAW_RE = /^\d+$/;
+const DATE_DRAW_INLINE_RE = /^(\d{2}\/\d{2}\/\d{4})\s+(\d+)$/;
 const COMBO_RE = /^(\d{10})\|(\d{2})$/;
 
 let cleanDrawsList = [];
@@ -13,6 +14,44 @@ function pad5(n) {
   return String(n).padStart(5, "0");
 }
 
+function validateAndStore(byDraw, issues, dStr, kStr, cStr) {
+  const match = cStr.match(COMBO_RE);
+  if (!match) {
+    issues.push(`Thiếu hoặc sai định dạng bộ số tại kỳ ${kStr} (${dStr}).`);
+    return false;
+  }
+
+  const drawNo = Number.parseInt(kStr, 10);
+  const mainRaw = match[1];
+  const spRaw = match[2];
+  const mainNums = [];
+  for (let j = 0; j < 10; j += 2) {
+    mainNums.push(Number.parseInt(mainRaw.slice(j, j + 2), 10));
+  }
+  const spNum = Number.parseInt(spRaw, 10);
+
+  const unique = new Set(mainNums);
+  const strictlyAsc = mainNums.every((v, idx) => idx === 0 || mainNums[idx - 1] < v);
+  const mainOk = unique.size === 5 && mainNums.every((n) => n >= 1 && n <= 35) && strictlyAsc;
+  const spOk = spNum >= 1 && spNum <= 12;
+
+  if (mainOk && spOk) {
+    if (byDraw.has(drawNo)) {
+      issues.push(`Trùng kỳ ${pad5(drawNo)} (giữ bản đầu tiên).`);
+    } else {
+      byDraw.set(drawNo, {
+        date: dStr,
+        draw: drawNo,
+        main: mainNums,
+        special: spNum,
+      });
+    }
+  } else {
+    issues.push(`Số ngoài miền hợp lệ tại kỳ ${pad5(drawNo)}: ${cStr}`);
+  }
+  return true;
+}
+
 function parseDraws(rawText) {
   const byDraw = new Map();
   const issues = [];
@@ -23,43 +62,18 @@ function parseDraws(rawText) {
 
   let i = 0;
   while (i < lines.length) {
-    if (i + 2 < lines.length && DATE_RE.test(lines[i]) && DRAW_RE.test(lines[i + 1])) {
+    const inlineMatch = lines[i].match(DATE_DRAW_INLINE_RE);
+
+    if (inlineMatch && i + 1 < lines.length) {
+      const dStr = inlineMatch[1];
+      const kStr = inlineMatch[2];
+      const cStr = lines[i + 1];
+      const consumedCombo = validateAndStore(byDraw, issues, dStr, kStr, cStr);
+      i += consumedCombo ? 2 : 1;
+    } else if (i + 2 < lines.length && DATE_RE.test(lines[i]) && DRAW_RE.test(lines[i + 1])) {
       const [dStr, kStr, cStr] = [lines[i], lines[i + 1], lines[i + 2]];
-      const match = cStr.match(COMBO_RE);
-      if (match) {
-        const drawNo = Number.parseInt(kStr, 10);
-        const mainRaw = match[1];
-        const spRaw = match[2];
-        const mainNums = [];
-        for (let j = 0; j < 10; j += 2) {
-          mainNums.push(Number.parseInt(mainRaw.slice(j, j + 2), 10));
-        }
-        const spNum = Number.parseInt(spRaw, 10);
-
-        const unique = new Set(mainNums);
-        const strictlyAsc = mainNums.every((v, idx) => idx === 0 || mainNums[idx - 1] < v);
-        const mainOk = unique.size === 5 && mainNums.every((n) => n >= 1 && n <= 35) && strictlyAsc;
-        const spOk = spNum >= 1 && spNum <= 12;
-
-        if (mainOk && spOk) {
-          if (byDraw.has(drawNo)) {
-            issues.push(`Trùng kỳ ${pad5(drawNo)} (giữ bản đầu tiên).`);
-          } else {
-            byDraw.set(drawNo, {
-              date: dStr,
-              draw: drawNo,
-              main: mainNums,
-              special: spNum,
-            });
-          }
-        } else {
-          issues.push(`Số ngoài miền hợp lệ tại kỳ ${pad5(drawNo)}: ${cStr}`);
-        }
-        i += 3;
-      } else {
-        issues.push(`Thiếu hoặc sai định dạng bộ số tại kỳ ${kStr} (${dStr}).`);
-        i += DATE_RE.test(cStr) ? 2 : 1;
-      }
+      const consumedCombo = validateAndStore(byDraw, issues, dStr, kStr, cStr);
+      i += consumedCombo ? 3 : (DATE_RE.test(cStr) || DATE_DRAW_INLINE_RE.test(cStr) ? 2 : 1);
     } else {
       if (!["Ngày", "Kỳ", "Bộ số"].includes(lines[i])) {
         issues.push(`Bỏ qua dòng lệch chuẩn: ${lines[i]}`);
@@ -197,7 +211,7 @@ function lookupDraw() {
 
 function runAnalysis() {
   const rawText = document.getElementById("rawDraws").value;
-  const targetDraw = Number.parseInt(document.getElementById("targetDraw").value, 10) || 1035;
+  const targetDraw = Number.parseInt(document.getElementById("targetDraw").value, 10) || 1036;
   const count = Math.min(20, Math.max(1, Number.parseInt(document.getElementById("numSuggestions").value, 10) || 5));
 
   const { draws, issues } = parseDraws(rawText);
