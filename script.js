@@ -3,7 +3,7 @@ const DRAW_RE = /^\d+$/;
 const DATE_DRAW_INLINE_RE = /^(\d{2}\/\d{2}\/\d{4})\s+(\d+)$/;
 const COMBO_RE = /^(\d{10})\|(\d{2})$/;
 
-// Toàn bộ dữ liệu các kỳ quay đã cung cấp trong cuộc trò chuyện
+// Dữ liệu các kỳ từ 1 đến 1034 đã có
 const EMBEDDED_DRAWS = [
   { date: "29/06/2025", draw: 1, combo: "0709101619|09" },
   { date: "29/06/2025", draw: 2, combo: "0612141825|08" },
@@ -1043,6 +1043,12 @@ const EMBEDDED_DRAWS = [
 
 let cleanDrawsList = [];
 let drawMap = new Map();
+let currentStats = null;
+let currentHistoricalSets = { fullCombos: new Set(), mainOnlyCombos: new Set() };
+let currentSuggestions = [];
+let latestSpunSet = null;
+let isSpinning = false;
+let spinCounter = 0;
 
 function pad2(n) {
   return String(n).padStart(2, "0");
@@ -1204,7 +1210,7 @@ function buildHistoricalSets(draws) {
   return { fullCombos, mainOnlyCombos };
 }
 
-function buildSuggestions(stats, count, seed, historicalSets) {
+function buildSuggestions(stats, count, seed, historicalSets, extraExcludedMain = new Set()) {
   const rng = makeRng(seed);
   const mainItems = stats.mainStats.map((r) => r.num);
   const mainWeights = stats.mainStats.map((r) => 1 + r.freq * 0.1 + r.gan * 0.25);
@@ -1215,7 +1221,7 @@ function buildSuggestions(stats, count, seed, historicalSets) {
   const seenFull = new Set();
   const seenMain = new Set();
   let tries = 0;
-  const maxTries = Math.max(4000, count * 800);
+  const maxTries = Math.max(5000, count * 1000);
 
   while (output.length < count && tries < maxTries) {
     tries += 1;
@@ -1229,7 +1235,9 @@ function buildSuggestions(stats, count, seed, historicalSets) {
     const fullKey = `${mainKey}|${special}`;
 
     const isDupHistory =
-      historicalSets.fullCombos.has(fullKey) || historicalSets.mainOnlyCombos.has(mainKey);
+      historicalSets.fullCombos.has(fullKey) ||
+      historicalSets.mainOnlyCombos.has(mainKey) ||
+      extraExcludedMain.has(mainKey);
     const isDupCurrent = seenFull.has(fullKey) || seenMain.has(mainKey);
 
     if (!isDupHistory && !isDupCurrent) {
@@ -1241,6 +1249,82 @@ function buildSuggestions(stats, count, seed, historicalSets) {
     }
   }
   return output;
+}
+
+function renderSpinBalls(mainArr, spVal, spinning = false) {
+  const mainEls = document.querySelectorAll("#spinMainBalls .ball-lg");
+  mainEls.forEach((el, idx) => {
+    el.textContent = mainArr && mainArr[idx] != null ? pad2(mainArr[idx]) : "--";
+    el.classList.toggle("spinning", spinning);
+  });
+  const spEl = document.querySelector("#spinSpBall .ball-lg");
+  if (spEl) {
+    spEl.textContent = spVal != null ? pad2(spVal) : "--";
+    spEl.classList.toggle("spinning", spinning);
+  }
+}
+
+function handleSpin() {
+  if (isSpinning || !currentStats) return;
+  isSpinning = true;
+  spinCounter += 1;
+  document.getElementById("btnSpin").disabled = true;
+  document.getElementById("spinStatus").textContent = "Đang quay...";
+
+  const targetDraw = Number.parseInt(document.getElementById("targetDraw").value, 10) || 1035;
+  const dynamicSeed = (Date.now() ^ (spinCounter * 2654435761) ^ targetDraw) >>> 0;
+  const [finalSet] = buildSuggestions(currentStats, 1, dynamicSeed, currentHistoricalSets);
+
+  const intervalId = setInterval(() => {
+    const tempSet = new Set();
+    while (tempSet.size < 5) {
+      tempSet.add(1 + Math.floor(Math.random() * 35));
+    }
+    const tempMain = Array.from(tempSet).sort((a, b) => a - b);
+    const tempSp = 1 + Math.floor(Math.random() * 12);
+    renderSpinBalls(tempMain, tempSp, true);
+  }, 65);
+
+  setTimeout(() => {
+    clearInterval(intervalId);
+    latestSpunSet = finalSet;
+    renderSpinBalls(finalSet.main, finalSet.special, false);
+    document.getElementById("spinStatus").textContent = "Đã có bộ số mới";
+    document.getElementById("spinMeta").textContent =
+      `Kỳ ${targetDraw} · 5 số chính: ${finalSet.main.map(pad2).join(" - ")} · Đặc biệt: ${pad2(finalSet.special)} · Tổng: ${finalSet.totalSum} · Lẻ/Chẵn: ${finalSet.odd}/${finalSet.even}`;
+    document.getElementById("btnSpin").disabled = false;
+    isSpinning = false;
+  }, 750);
+}
+
+function renderSuggestionCards(suggestions, targetDraw) {
+  const cardWrap = document.getElementById("suggestionCards");
+  cardWrap.innerHTML = "";
+  suggestions.forEach((s, idx) => {
+    const div = document.createElement("div");
+    div.className = "card-set";
+    const balls =
+      s.main.map((n) => `<span class="ball">${pad2(n)}</span>`).join("") +
+      `<span class="ball sp">${pad2(s.special)}</span>`;
+    div.innerHTML = `
+      <div class="balls">${balls}</div>
+      <div class="meta">Gợi ý #${idx + 1} (Kỳ ${targetDraw}) · Tổng: ${s.totalSum} · Lẻ/Chẵn: ${s.odd}/${s.even}</div>
+    `;
+    cardWrap.appendChild(div);
+  });
+}
+
+function handleSaveSpunToSuggestions() {
+  if (!latestSpunSet) return;
+  const targetDraw = Number.parseInt(document.getElementById("targetDraw").value, 10) || 1035;
+  const key = latestSpunSet.main.join(",");
+  const exists = currentSuggestions.some((item) => item.main.join(",") === key);
+  if (!exists) {
+    currentSuggestions.unshift(latestSpunSet);
+    renderSuggestionCards(currentSuggestions, targetDraw);
+    document.getElementById("spinMeta").textContent =
+      `Đã đưa bộ ${latestSpunSet.main.map(pad2).join("-")} | ${pad2(latestSpunSet.special)} lên đầu danh sách gợi ý kỳ ${targetDraw}.`;
+  }
 }
 
 function fillTable(tbodyEl, rows, mode) {
@@ -1277,13 +1361,14 @@ function runAnalysis() {
   const rawText = document.getElementById("rawDraws").value;
   const targetInputEl = document.getElementById("targetDraw");
   let targetDraw = Number.parseInt(targetInputEl.value, 10) || 1035;
-  const count = Math.min(20, Math.max(1, Number.parseInt(document.getElementById("numSuggestions").value, 10) || 5));
+  const count = Math.min(20, Math.max(1, Number.parseInt(document.getElementById("numSuggestions").value, 10) || 10));
 
   const { draws, issues } = parseDraws(rawText);
   cleanDrawsList = draws;
   drawMap = new Map(draws.map((d) => [d.draw, d]));
 
   const stats = computeStats(draws);
+  currentStats = stats;
   if (stats.maxDraw > 0 && targetDraw <= stats.maxDraw) {
     targetDraw = stats.maxDraw + 1;
     targetInputEl.value = String(targetDraw);
@@ -1295,21 +1380,9 @@ function runAnalysis() {
   document.getElementById("summaryLine").textContent =
     `Đã nạp ${draws.length} kỳ hợp lệ (từ ${firstCode} đến ${lastCode}) · Thiếu ${stats.missing.length} kỳ trong dải 1..${stats.maxDraw || 0}.`;
 
-  const cardWrap = document.getElementById("suggestionCards");
-  cardWrap.innerHTML = "";
-  const historicalSets = buildHistoricalSets(draws);
-  const suggestions = buildSuggestions(stats, count, targetDraw + draws.length, historicalSets);
-  suggestions.forEach((s, idx) => {
-    const div = document.createElement("div");
-    div.className = "card-set";
-    const balls = s.main.map((n) => `<span class="ball">${pad2(n)}</span>`).join("") +
-      `<span class="ball sp">${pad2(s.special)}</span>`;
-    div.innerHTML = `
-      <div class="balls">${balls}</div>
-      <div class="meta">Gợi ý #${idx + 1} (Kỳ ${targetDraw}) · Tổng: ${s.totalSum} · Lẻ/Chẵn: ${s.odd}/${s.even}</div>
-    `;
-    cardWrap.appendChild(div);
-  });
+  currentHistoricalSets = buildHistoricalSets(draws);
+  currentSuggestions = buildSuggestions(stats, count, targetDraw + draws.length, currentHistoricalSets);
+  renderSuggestionCards(currentSuggestions, targetDraw);
 
   fillTable(
     document.querySelector("#tblMainFreq tbody"),
@@ -1352,6 +1425,8 @@ function runAnalysis() {
   }
 }
 
+document.getElementById("btnSpin").addEventListener("click", handleSpin);
+document.getElementById("btnAddToSuggestions").addEventListener("click", handleSaveSpunToSuggestions);
 document.getElementById("btnRun").addEventListener("click", runAnalysis);
 document.getElementById("btnLookup").addEventListener("click", lookupDraw);
 document.getElementById("btnClear").addEventListener("click", () => {
