@@ -3,11 +3,9 @@ const DRAW_RE = /^\d+$/;
 const DATE_DRAW_INLINE_RE = /^(\d{2}\/\d{2}\/\d{4})\s+(\d+)$/;
 const COMBO_RE = /^(\d{10})\|(\d{2})$/;
 
-// Ngưỡng tối đa số lượng số chính được phép trùng với bất kỳ kỳ nào trong lịch sử.
-// Đặt là 2 để tuyệt đối không xuất hiện trường hợp trùng 3 số trở lên.
 const MAX_ALLOWED_MAIN_OVERLAP = 2;
+const DEFAULT_NEXT_DRAW = 1036;
 
-// Dữ liệu các kỳ đã có (đã cập nhật kỳ 01034 và bổ sung kỳ 01035 ngày 28/11/2026)
 const EMBEDDED_DRAWS = [
   { date: "29/06/2025", draw: 1, combo: "0709101619|09" },
   { date: "29/06/2025", draw: 2, combo: "0612141825|08" },
@@ -1185,7 +1183,7 @@ function computeStats(draws) {
 }
 
 function makeRng(seed) {
-  let state = (seed >>> 0) || 1036;
+  let state = (seed >>> 0) || DEFAULT_NEXT_DRAW;
   return () => {
     state = (1664525 * state + 1013904223) >>> 0;
     return state / 4294967296;
@@ -1202,8 +1200,6 @@ function pickWeighted(items, weights, rng) {
   return items[items.length - 1];
 }
 
-// Trả về số lượng trùng lớn nhất của candidateMain so với toàn bộ kỳ đã quay.
-// Bất kỳ bộ nào có maxOverlap >= 3 sẽ bị loại khi maxOverlapLimit = 2.
 function getMaxMainOverlap(candidateMain, historyMainSets) {
   let maxOverlap = 0;
   for (let i = 0; i < historyMainSets.length; i += 1) {
@@ -1264,6 +1260,15 @@ function buildSuggestions(stats, count, seed, draws, maxOverlap = MAX_ALLOWED_MA
   return output;
 }
 
+function getTargetDrawNumber(maxDraw = 0) {
+  const el = document.getElementById("targetDraw");
+  const parsed = Number.parseInt(el && el.value, 10);
+  if (Number.isFinite(parsed) && parsed > 0) {
+    return parsed;
+  }
+  return maxDraw > 0 ? maxDraw + 1 : DEFAULT_NEXT_DRAW;
+}
+
 function renderSpinBalls(mainArr, spVal, spinning = false) {
   const mainEls = document.querySelectorAll("#spinMainBalls .ball-lg");
   mainEls.forEach((el, idx) => {
@@ -1284,7 +1289,7 @@ function handleSpin() {
   document.getElementById("btnSpin").disabled = true;
   document.getElementById("spinStatus").textContent = "Đang quay...";
 
-  const targetDraw = Number.parseInt(document.getElementById("targetDraw").value, 10) || 1036;
+  const targetDraw = getTargetDrawNumber(currentStats.maxDraw);
   const dynamicSeed = (Date.now() ^ (spinCounter * 2654435761) ^ targetDraw) >>> 0;
   const [finalSet] = buildSuggestions(
     currentStats,
@@ -1309,7 +1314,7 @@ function handleSpin() {
     latestSpunSet = finalSet || null;
     if (finalSet) {
       renderSpinBalls(finalSet.main, finalSet.special, false);
-      document.getElementById("spinStatus").textContent = "Đã có bộ số mới";
+      document.getElementById("spinStatus").textContent = `Xong kỳ ${targetDraw}`;
       document.getElementById("spinMeta").textContent =
         `Kỳ ${targetDraw} · 5 số chính: ${finalSet.main.map(pad2).join(" - ")} · Đặc biệt: ${pad2(finalSet.special)} · Tổng: ${finalSet.totalSum} · Lẻ/Chẵn: ${finalSet.odd}/${finalSet.even} · Trùng tối đa kỳ cũ: ${finalSet.maxHistOverlap} số`;
     } else {
@@ -1341,7 +1346,7 @@ function renderSuggestionCards(suggestions, targetDraw) {
 
 function handleSaveSpunToSuggestions() {
   if (!latestSpunSet) return;
-  const targetDraw = Number.parseInt(document.getElementById("targetDraw").value, 10) || 1036;
+  const targetDraw = getTargetDrawNumber(currentStats && currentStats.maxDraw);
   const key = `${latestSpunSet.main.join(",")}|${latestSpunSet.special}`;
   const exists = currentSuggestions.some((item) => `${item.main.join(",")}|${item.special}` === key);
   if (!exists) {
@@ -1385,7 +1390,9 @@ function lookupDraw() {
 function runAnalysis() {
   const rawText = document.getElementById("rawDraws").value;
   const targetInputEl = document.getElementById("targetDraw");
-  let targetDraw = Number.parseInt(targetInputEl.value, 10) || 1036;
+  const parsedTarget = Number.parseInt(targetInputEl.value, 10);
+  let targetDraw = Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : DEFAULT_NEXT_DRAW;
+
   const count = Math.min(
     20,
     Math.max(1, Number.parseInt(document.getElementById("numSuggestions").value, 10) || 10)
@@ -1397,16 +1404,18 @@ function runAnalysis() {
 
   const stats = computeStats(draws);
   currentStats = stats;
+
+  // Chỉ tự đẩy lên kỳ kế tiếp nếu người dùng đang để kỳ mục tiêu <= kỳ cuối cùng trong dữ liệu
   if (stats.maxDraw > 0 && targetDraw <= stats.maxDraw) {
     targetDraw = stats.maxDraw + 1;
-    targetInputEl.value = String(targetDraw);
   }
+  targetInputEl.value = String(targetDraw);
 
   const firstCode = draws.length ? pad5(draws[0].draw) : "—";
   const lastCode = draws.length ? pad5(draws[draws.length - 1].draw) : "—";
 
   document.getElementById("summaryLine").textContent =
-    `Đã nạp ${draws.length} kỳ hợp lệ (từ ${firstCode} đến ${lastCode}) · Thiếu ${stats.missing.length} kỳ trong dải 1..${stats.maxDraw || 0}.`;
+    `Đã nạp ${draws.length} kỳ hợp lệ (từ ${firstCode} đến ${lastCode}) · Kỳ quay tiếp theo: ${targetDraw} · Thiếu ${stats.missing.length} kỳ trong dải 1..${stats.maxDraw || 0}.`;
 
   currentSuggestions = buildSuggestions(
     stats,
@@ -1464,6 +1473,7 @@ document.getElementById("btnRun").addEventListener("click", runAnalysis);
 document.getElementById("btnLookup").addEventListener("click", lookupDraw);
 document.getElementById("btnClear").addEventListener("click", () => {
   document.getElementById("rawDraws").value = "";
+  document.getElementById("targetDraw").value = String(DEFAULT_NEXT_DRAW);
   runAnalysis();
 });
 
