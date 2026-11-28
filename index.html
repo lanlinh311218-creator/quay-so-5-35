@@ -3,48 +3,103 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quay Số Vietlott 5/35</title>
+  <title>Vietlott 5/35 — Đối chiếu kỳ đã quay &amp; Gợi ý tham khảo</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="app">
-    <h1>Quay Số Vietlott 5/35</h1>
-    <p class="subtitle">5 số chính (01–35) &amp; Số Đặc Biệt (01–12) · Dữ liệu 1.034 kỳ</p>
+  <main class="page">
+    <header class="top-bar">
+      <h1>Vietlott 5/35 — Đối chiếu dữ liệu &amp; Gợi ý kỳ 1035</h1>
+      <p class="note">
+        Không có thuật toán nào dự đoán khớp 100% kỳ quay chưa diễn ra. Công cụ đối chiếu chính xác
+        100% các kỳ đã quay bạn nhập vào, thống kê lịch sử và sinh bộ số tham khảo.
+      </p>
+    </header>
 
-    <section class="target-box" aria-label="Dò kết quả kỳ mục tiêu">
-      <label for="targetMainInput" class="target-label">Bộ số kỳ 1045 (5 số chính 01–35, cách nhau dấu phẩy/cách)</label>
-      <div class="target-row">
-        <input id="targetMainInput" type="text" placeholder="Ví dụ: 02, 13, 23, 32, 33" />
-        <input id="targetSpecialInput" type="number" min="1" max="12" placeholder="ĐB (01–12)" aria-label="Số đặc biệt kỳ 1045" />
+    <section class="panel">
+      <h2>1. Dữ liệu các kỳ đã quay</h2>
+      <textarea
+        id="rawDraws"
+        rows="9"
+        placeholder="27/11/2026&#9;01034&#10;0213233233|08"
+      ></textarea>
+      <div class="toolbar">
+        <label>
+          Kỳ mục tiêu:
+          <input id="targetDraw" type="number" value="1035" min="1" />
+        </label>
+        <label>
+          Số bộ gợi ý:
+          <input id="numSuggestions" type="number" value="5" min="1" max="20" />
+        </label>
+        <button id="btnRun" type="button" class="btn-primary">Chạy phân tích</button>
+        <button id="btnClear" type="button">Xóa dữ liệu</button>
       </div>
+      <p id="summaryLine" class="summary"></p>
     </section>
 
-    <section class="balls-stage" aria-label="Kết quả quay số">
-      <div class="main-balls">
-        <span class="main-ball">--</span>
-        <span class="main-ball">--</span>
-        <span class="main-ball">--</span>
-        <span class="main-ball">--</span>
-        <span class="main-ball">--</span>
-      </div>
-      <div class="special-wrap">
-        <span class="special-label">Đặc biệt</span>
-        <span id="specialBall" class="special-ball">--</span>
-      </div>
-      <p id="matchSummary" class="match-summary">Nhập bộ số kỳ 1045 ở trên để dò khớp sau mỗi lượt quay.</p>
+    <section class="panel">
+      <h2>2. Bộ số tham khảo cho kỳ mục tiêu</h2>
+      <div id="suggestionCards" class="cards"></div>
     </section>
 
-    <div class="controls">
-      <button id="spinBtn" type="button" class="btn-spin">Quay ngay</button>
-      <button id="clearBtn" type="button" class="btn-clear">Xóa lịch sử</button>
-    </div>
+    <section class="panel">
+      <h2>3. Tra cứu nhanh kỳ đã quay (khớp 100% dữ liệu nạp)</h2>
+      <div class="lookup-row">
+        <input id="lookupDraw" type="text" placeholder="Nhập mã kỳ, ví dụ: 01034 hoặc 1034" />
+        <button id="btnLookup" type="button">Tra cứu kỳ</button>
+      </div>
+      <div id="lookupResult" class="lookup-box"></div>
+    </section>
 
-    <section class="history-section" aria-label="Lịch sử quay">
-      <h2>Lịch sử lần quay này</h2>
-      <ul id="historyList" class="history-list"></ul>
+    <section class="grid-two">
+      <section class="panel">
+        <h2>4. Số chính (01–35) — Tần suất &amp; Gan</h2>
+        <div class="sub-tables">
+          <div>
+            <h3>Top 10 xuất hiện nhiều</h3>
+            <table id="tblMainFreq">
+              <thead><tr><th>Số</th><th>Lần</th><th>Gan</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div>
+            <h3>Top 10 gan lâu nhất</h3>
+            <table id="tblMainGan">
+              <thead><tr><th>Số</th><th>Gan</th><th>Lần</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>5. Số đặc biệt (01–12) — Tần suất &amp; Gan</h2>
+        <div class="sub-tables">
+          <div>
+            <h3>Tần suất cao</h3>
+            <table id="tblSpFreq">
+              <thead><tr><th>Số ĐB</th><th>Lần</th><th>Gan</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div>
+            <h3>Gan lâu nhất</h3>
+            <table id="tblSpGan">
+              <thead><tr><th>Số ĐB</th><th>Gan</th><th>Lần</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel">
+      <h2>6. Kiểm tra kỳ thiếu &amp; dòng lệch chuẩn</h2>
+      <ul id="auditList" class="audit-list"></ul>
     </section>
   </main>
 
-  <script src="script.js" defer></script>
+  <script src="script.js"></script>
 </body>
 </html>
