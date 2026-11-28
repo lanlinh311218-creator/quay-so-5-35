@@ -3,25 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phân Tích Dữ Liệu &amp; Gợi Ý Bộ Số Kỳ Mới</title>
+  <title>Quay Số &amp; Phân Tích 5/35 (Kỳ 1 - 1034)</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="container">
     <header class="page-header">
-      <h1>Phân Tích Dữ Liệu Các Kỳ Đã Quay</h1>
+      <h1>Quay Số &amp; Gợi Ý Bộ Số 5/35</h1>
       <p class="subtitle">
-        Bộ số gợi ý tự động loại trừ các bộ số đã có kết quả trong lịch sử để tham khảo cho kỳ chưa quay.
+        Đã nạp sẵn dữ liệu từ kỳ 1 đến 1034 · Tự động loại trừ bộ số đã xuất hiện trong lịch sử quay.
       </p>
     </header>
 
+    <section class="panel spin-panel">
+      <div class="section-head">
+        <h2>Quay lồng cầu 5/35 + Số đặc biệt (01–12)</h2>
+        <span id="spinStatus" class="badge">Sẵn sàng quay</span>
+      </div>
+
+      <div class="machine-stage">
+        <div class="drum-group">
+          <span class="drum-label">5 số chính (01–35)</span>
+          <div id="spinMainBalls" class="balls-lg">
+            <span class="ball-lg">--</span>
+            <span class="ball-lg">--</span>
+            <span class="ball-lg">--</span>
+            <span class="ball-lg">--</span>
+            <span class="ball-lg">--</span>
+          </div>
+        </div>
+
+        <div class="drum-group">
+          <span class="drum-label">Số đặc biệt (01–12)</span>
+          <div id="spinSpBall" class="balls-lg">
+            <span class="ball-lg sp">--</span>
+          </div>
+        </div>
+      </div>
+
+      <p id="spinMeta" class="spin-meta">Nhấn "Quay ngay" để quay 1 bộ số mới chưa từng xuất hiện.</p>
+
+      <div class="spin-actions">
+        <button id="btnSpin" type="button" class="btn btn-primary btn-lg">Quay ngay</button>
+        <button id="btnAddToSuggestions" type="button" class="btn btn-secondary">Lưu vào danh sách gợi ý</button>
+      </div>
+    </section>
+
     <section class="panel">
       <h2>1. Dữ liệu các kỳ đã quay</h2>
-      <label for="rawDraws" class="sr-only">Nhập dữ liệu các kỳ đã quay</label>
+      <label for="rawDraws" class="sr-only">Nhập bổ sung dữ liệu các kỳ quay</label>
       <textarea
         id="rawDraws"
-        rows="8"
-        placeholder="Ví dụ:&#10;27/11/2026    01034&#10;0213233233|08"
+        rows="6"
+        placeholder="Nhập thêm kỳ mới (nếu có), ví dụ:&#10;28/11/2026    01035&#10;0105122431|06"
       ></textarea>
 
       <div class="controls-row">
@@ -37,7 +71,7 @@
 
         <div class="btn-group">
           <button id="btnRun" type="button" class="btn btn-primary">Chạy phân tích</button>
-          <button id="btnClear" type="button" class="btn btn-secondary">Xóa dữ liệu</button>
+          <button id="btnClear" type="button" class="btn btn-secondary">Xóa ô nhập</button>
         </div>
       </div>
 
@@ -57,7 +91,7 @@
       <div class="lookup-row">
         <label class="field">
           <span>Mã kỳ:</span>
-          <input id="lookupDraw" type="text" placeholder="Ví dụ: 01033 hoặc 1033" />
+          <input id="lookupDraw" type="text" placeholder="Ví dụ: 01034 hoặc 1034" />
         </label>
         <button id="btnLookup" type="button" class="btn btn-secondary">Tra cứu</button>
       </div>
