@@ -1,45 +1,62 @@
-body {
-  font-family: Arial, sans-serif;
-  background: #f5f5f5;
-  padding: 20px;
+let currentTicket = null;
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
 }
 
-.box {
-  max-width: 600px;
-  margin: auto;
-  background: #fff;
-  padding: 20px;
-  border-radius: 8px;
+function random535() {
+  const nums = [];
+  while (nums.length < 5) {
+    const n = Math.floor(Math.random() * 35) + 1;
+    if (!nums.includes(n)) nums.push(n);
+  }
+  nums.sort((a, b) => a - b);
+  const special = Math.floor(Math.random() * 12) + 1;
+  return { nums, special };
 }
 
-button {
-  padding: 8px 14px;
-  cursor: pointer;
+function renderTicket(ticket) {
+  const ballsHtml = ticket.nums
+    .map((n) => `<span class="ball">${pad2(n)}</span>`)
+    .join("");
+  const spHtml = `<span class="ball special">${pad2(ticket.special)}</span>`;
+  document.getElementById("drawResult").innerHTML = `${ballsHtml} + ${spHtml}`;
 }
 
-input {
-  padding: 8px;
-  margin-right: 6px;
-}
+document.getElementById("btnDraw").addEventListener("click", () => {
+  currentTicket = random535();
+  renderTicket(currentTicket);
+  document.getElementById("checkResult").textContent = "";
+});
 
-.result {
-  margin-top: 12px;
-  line-height: 1.6;
-}
+document.getElementById("btnCheck").addEventListener("click", () => {
+  if (!currentTicket) {
+    document.getElementById("checkResult").textContent = "Hãy bấm Quay số trước.";
+    return;
+  }
 
-.ball {
-  display: inline-block;
-  width: 32px;
-  height: 32px;
-  line-height: 32px;
-  text-align: center;
-  border-radius: 50%;
-  background: #0284c7;
-  color: #fff;
-  font-weight: bold;
-  margin-right: 6px;
-}
+  const winNums = document
+    .getElementById("winMain")
+    .value.split(/[\s,]+/)
+    .map(Number)
+    .filter((n) => n >= 1 && n <= 35);
 
-.ball.special {
-  background: #dc2626;
-}
+  const uniqueWin = [...new Set(winNums)];
+  const winSp = Number(document.getElementById("winSpecial").value);
+
+  if (uniqueWin.length !== 5 || winSp < 1 || winSp > 12) {
+    document.getElementById("checkResult").textContent =
+      "Nhập đủ 5 số chính (1-35) và 1 số đặc biệt (1-12).";
+    return;
+  }
+
+  const hitMain = currentTicket.nums.filter((n) => uniqueWin.includes(n));
+  const hitSp = currentTicket.special === winSp;
+
+  document.getElementById("checkResult").textContent =
+    `Trùng ${hitMain.length} số chính (${hitMain.map(pad2).join(", ") || "không có"}) | ` +
+    `Đặc biệt: ${hitSp ? "Trùng" : "Không trùng"}`;
+});
+
+currentTicket = random535();
+renderTicket(currentTicket);
