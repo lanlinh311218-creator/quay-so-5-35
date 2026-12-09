@@ -3,88 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vietlott Lotto 5/35 - Lồng Cầu Quay Số</title>
+  <title>Vietlott 5/35</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <h1>Vietlott Lotto 5/35</h1>
-      <p class="subtitle">Lồng cầu quay độc lập: <strong>5 số chính (01–35)</strong> &amp; <strong>1 số đặc biệt (01–12)</strong></p>
-    </header>
+  <div class="box">
+    <h1>Vietlott Lotto 5/35</h1>
 
-    <section class="card">
-      <h2>1. Lồng cầu quay số trực tiếp</h2>
+    <button id="btnDraw">Quay số</button>
+    <div id="drawResult" class="result"></div>
 
-      <div class="drums-wrapper">
-        <!-- Lồng cầu 5 số chính -->
-        <div class="drum-box">
-          <div class="drum-title">Lồng 1: 35 Bóng Chính</div>
-          <div id="globeMain" class="globe">
-            <div class="globe-rotor" id="rotorMain"></div>
-            <div class="globe-glass"></div>
-          </div>
-          <div class="drum-stand"></div>
-          <div class="tray-label">5 Bóng Chính Rơi Ra</div>
-          <div id="trayMain" class="ball-tray">
-            <span class="ball slot">--</span>
-            <span class="ball slot">--</span>
-            <span class="ball slot">--</span>
-            <span class="ball slot">--</span>
-            <span class="ball slot">--</span>
-          </div>
-        </div>
+    <hr />
 
-        <!-- Lồng cầu 1 số đặc biệt -->
-        <div class="drum-box">
-          <div class="drum-title">Lồng 2: 12 Bóng Đặc Biệt</div>
-          <div id="globeSpecial" class="globe special-globe">
-            <div class="globe-rotor" id="rotorSpecial"></div>
-            <div class="globe-glass"></div>
-          </div>
-          <div class="drum-stand"></div>
-          <div class="tray-label">Bóng Đặc Biệt</div>
-          <div id="traySpecial" class="ball-tray">
-            <span class="ball special slot">--</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="controls center">
-        <button id="btnLiveDraw">Quay lồng cầu ngay</button>
-        <button id="btnUseAsResult" class="secondary">Dùng kết quả này để dò</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>2. Tạo bộ số / Bao số 5/35</h2>
-      <div class="controls">
-        <label>
-          Số bộ vé:
-          <input type="number" id="ticketCount" min="1" max="20" value="5" />
-        </label>
-        <label>
-          Bao số chính (5–10 số, trống = ngẫu nhiên):
-          <input type="text" id="baoMainInput" placeholder="VD: 04, 11, 18, 25, 31, 35" />
-        </label>
-        <label>
-          Bao đặc biệt (1–12, trống = ngẫu nhiên):
-          <input type="text" id="baoSpecialInput" placeholder="VD: 03, 09" />
-        </label>
-        <button id="btnGenerate">Tạo vé 5/35</button>
-      </div>
-      <div id="generatedList" class="ticket-list"></div>
-    </section>
-
-    <section class="card">
-      <h2>3. Dò kết quả kỳ quay</h2>
-      <div class="controls">
-        <input type="text" id="winningMain" placeholder="5 số chính (01–35), vd: 03, 12, 19, 27, 34" />
-        <input type="number" id="winningSpecial" min="1" max="12" placeholder="Đặc biệt (01–12)" />
-        <button id="btnCheck">Dò kết quả</button>
-      </div>
-      <div id="checkResults" class="check-results"></div>
-    </section>
+    <h3>Dò kết quả</h3>
+    <input id="winMain" type="text" placeholder="5 số chính (vd: 01 05 12 23 34)" />
+    <input id="winSpecial" type="number" min="1" max="12" placeholder="Đặc biệt (1-12)" />
+    <button id="btnCheck">Dò số</button>
+    <div id="checkResult" class="result"></div>
   </div>
 
   <script src="script.js"></script>
