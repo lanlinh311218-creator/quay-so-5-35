@@ -1,33 +1,25 @@
 let generatedTickets = [];
 let latestDrumResult = null;
 let isAnimatingDrum = false;
+let bounceTimer = null;
 
 function pad2(n) {
   return String(n).padStart(2, "0");
 }
 
-/**
- * Sinh số nguyên ngẫu nhiên đồng nhất trong [min, max] bằng rejection sampling
- * với crypto.getRandomValues (tránh thiên lệch modulo).
- */
 function secureRandomInt(min, max) {
   const range = max - min + 1;
   const maxUint32 = 0xffffffff;
   const limit = maxUint32 - (maxUint32 % range);
   const buf = new Uint32Array(1);
-
   let value;
   do {
     crypto.getRandomValues(buf);
     value = buf[0];
   } while (value >= limit);
-
   return min + (value % range);
 }
 
-/**
- * Xáo trộn mảng bằng thuật toán Fisher-Yates chuẩn.
- */
 function shuffleArray(arr) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -37,11 +29,6 @@ function shuffleArray(arr) {
   return copy;
 }
 
-/**
- * Quay 1 kỳ chuẩn Lotto 5/35:
- * - Lồng 1: rút 5 số không lặp từ 1..35
- * - Lồng 2: rút 1 số đặc biệt từ 1..12
- */
 function drawOfficial535() {
   const pool35 = Array.from({ length: 35 }, (_, i) => i + 1);
   const main = shuffleArray(pool35).slice(0, 5).sort((a, b) => a - b);
@@ -49,9 +36,6 @@ function drawOfficial535() {
   return { main, special };
 }
 
-/**
- * Sinh tổ hợp con kích thước k từ mảng đã sắp xếp (dùng cho Bao số).
- */
 function getCombinations(arr, k) {
   const results = [];
   function backtrack(start, current) {
@@ -80,71 +64,126 @@ function parseNumberList(raw, min, max) {
 function buildTicketObject(main, special, labelPrefix = "Vé") {
   const sum = main.reduce((acc, n) => acc + n, 0);
   const even = main.filter((n) => n % 2 === 0).length;
-  return {
-    label: labelPrefix,
-    main,
-    special,
-    sum,
-    even,
-    odd: 5 - even,
-  };
+  return { label: labelPrefix, main, special, sum, even, odd: 5 - even };
 }
 
-function createBallElement(num, { isSpecial = false, isRolling = false, isHit = false } = {}) {
+/**
+ * Tạo các quả bóng mini nằm bên trong lồng cầu.
+ */
+function populateGlobeBalls(rotorId, count, maxNumber, isSpecial = false) {
+  const rotor = document.getElementById(rotorId);
+  rotor.innerHTML = "";
+  const radius = isSpecial ? 68 : 78;
+  const center = isSpecial ? 85 : 95;
+
+  for (let i = 1; i <= count; i++) {
+    const ball = document.createElement("div");
+    ball.className = `mini-ball ${isSpecial ? "special" : ""}`;
+    ball.textContent = pad2(((i - 1) % maxNumber) + 1);
+
+    const angle = (i / count) * Math.PI * 2;
+    const dist = radius * (0.35 + (i % 4) * 0.16);
+    const x = center + Math.cos(angle) * dist - 13;
+    const y = center + Math.sin(angle) * dist - 13;
+
+    ball.style.left = `${x}px`;
+    ball.style.top = `${y}px`;
+    rotor.appendChild(ball);
+  }
+}
+
+/**
+ * Hiệu ứng đảo bóng hỗn loạn bên trong lồng khi quay.
+ */
+function scatterBallsInGlobe(rotorId, isSpecial = false) {
+  const rotor = document.getElementById(rotorId);
+  const balls = rotor.querySelectorAll(".mini-ball");
+  const maxOffset = isSpecial ? 42 : 52;
+
+  balls.forEach((b) => {
+    const dx = secureRandomInt(-maxOffset, maxOffset);
+    const dy = secureRandomInt(-maxOffset, maxOffset);
+    const rot = secureRandomInt(-180, 180);
+    b.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg)`;
+  });
+}
+
+function createResultBall(num, { isSpecial = false, dropIn = false, isHit = false } = {}) {
   const el = document.createElement("span");
   el.className = "ball";
   if (isSpecial) el.classList.add("special");
-  if (isRolling) el.classList.add("rolling");
+  if (dropIn) el.classList.add("drop-in");
   if (isHit) el.classList.add("hit");
-  el.textContent = isRolling ? pad2(secureRandomInt(1, isSpecial ? 12 : 35)) : pad2(num);
+  el.textContent = pad2(num);
   return el;
 }
 
-function renderDrumStatic(result, hitMain = [], hitSpecial = false) {
-  const mainEl = document.getElementById("drumMain");
-  const spEl = document.getElementById("drumSpecial");
-  mainEl.innerHTML = "";
-  spEl.innerHTML = "";
+function renderTrayStatic(result, hitMain = [], hitSpecial = false) {
+  const trayMain = document.getElementById("trayMain");
+  const traySp = document.getElementById("traySpecial");
+  trayMain.innerHTML = "";
+  traySp.innerHTML = "";
 
   result.main.forEach((n) => {
-    mainEl.appendChild(createBallElement(n, { isHit: hitMain.includes(n) }));
+    trayMain.appendChild(createResultBall(n, { isHit: hitMain.includes(n) }));
   });
-  spEl.appendChild(createBallElement(result.special, { isSpecial: true, isHit: hitSpecial }));
+  traySp.appendChild(createResultBall(result.special, { isSpecial: true, isHit: hitSpecial }));
 }
 
 function runLiveDrumAnimation() {
   if (isAnimatingDrum) return;
   isAnimatingDrum = true;
 
+  const btnDraw = document.getElementById("btnLiveDraw");
+  btnDraw.disabled = true;
+
+  const globeMain = document.getElementById("globeMain");
+  const globeSpecial = document.getElementById("globeSpecial");
+  const trayMain = document.getElementById("trayMain");
+  const traySp = document.getElementById("traySpecial");
+
+  // Đặt lại khay bóng trống
+  trayMain.innerHTML = Array(5).fill(`<span class="ball slot">--</span>`).join("");
+  traySp.innerHTML = `<span class="ball special slot">--</span>`;
+
+  // Bật chuyển động xoay lồng cầu
+  globeMain.classList.add("spinning");
+  globeSpecial.classList.add("spinning");
+
   const finalResult = drawOfficial535();
   latestDrumResult = finalResult;
 
-  const mainEl = document.getElementById("drumMain");
-  const spEl = document.getElementById("drumSpecial");
-  let tick = 0;
+  bounceTimer = setInterval(() => {
+    scatterBallsInGlobe("rotorMain", false);
+    scatterBallsInGlobe("rotorSpecial", true);
+  }, 110);
 
-  const interval = setInterval(() => {
-    tick++;
-    mainEl.innerHTML = "";
-    spEl.innerHTML = "";
+  // Lần lượt rơi từng quả bóng chính sau mỗi 650ms
+  finalResult.main.forEach((num, idx) => {
+    setTimeout(() => {
+      const slots = trayMain.querySelectorAll(".ball");
+      const newBall = createResultBall(num, { dropIn: true });
+      trayMain.replaceChild(newBall, slots[idx]);
 
-    const revealedMainCount = Math.min(5, Math.floor(tick / 4));
-    for (let i = 0; i < 5; i++) {
-      if (i < revealedMainCount) {
-        mainEl.appendChild(createBallElement(finalResult.main[i]));
-      } else {
-        mainEl.appendChild(createBallElement(1, { isRolling: true }));
+      if (idx === 4) {
+        globeMain.classList.remove("spinning");
       }
-    }
+    }, 750 + idx * 600);
+  });
 
-    if (tick >= 22) {
-      spEl.appendChild(createBallElement(finalResult.special, { isSpecial: true }));
-      clearInterval(interval);
-      isAnimatingDrum = false;
-    } else {
-      spEl.appendChild(createBallElement(1, { isSpecial: true, isRolling: true }));
-    }
-  }, 70);
+  // Rơi quả bóng đặc biệt cuối cùng
+  setTimeout(() => {
+    const spSlot = traySp.querySelector(".ball");
+    const spBall = createResultBall(finalResult.special, { isSpecial: true, dropIn: true });
+    traySp.replaceChild(spBall, spSlot);
+
+    globeSpecial.classList.remove("spinning");
+    clearInterval(bounceTimer);
+    document.querySelectorAll(".mini-ball").forEach((b) => (b.style.transform = ""));
+
+    isAnimatingDrum = false;
+    btnDraw.disabled = false;
+  }, 750 + 5 * 600);
 }
 
 function renderTickets() {
@@ -159,13 +198,13 @@ function renderTickets() {
     title.textContent = `${t.label} #${idx + 1}:`;
     row.appendChild(title);
 
-    t.main.forEach((n) => row.appendChild(createBallElement(n)));
+    t.main.forEach((n) => row.appendChild(createResultBall(n)));
 
     const plus = document.createElement("span");
     plus.textContent = "+";
     row.appendChild(plus);
 
-    row.appendChild(createBallElement(t.special, { isSpecial: true }));
+    row.appendChild(createResultBall(t.special, { isSpecial: true }));
 
     const meta = document.createElement("span");
     meta.className = "meta";
@@ -181,7 +220,7 @@ document.getElementById("btnLiveDraw").addEventListener("click", runLiveDrumAnim
 document.getElementById("btnUseAsResult").addEventListener("click", () => {
   if (!latestDrumResult) {
     latestDrumResult = drawOfficial535();
-    renderDrumStatic(latestDrumResult);
+    renderTrayStatic(latestDrumResult);
   }
   document.getElementById("winningMain").value = latestDrumResult.main.map(pad2).join(", ");
   document.getElementById("winningSpecial").value = latestDrumResult.special;
@@ -240,7 +279,7 @@ document.getElementById("btnCheck").addEventListener("click", () => {
   }
 
   if (latestDrumResult) {
-    renderDrumStatic(latestDrumResult, winMain, winSpecial);
+    renderTrayStatic(latestDrumResult, winMain, winSpecial);
   }
 
   generatedTickets.forEach((t, idx) => {
@@ -258,7 +297,9 @@ document.getElementById("btnCheck").addEventListener("click", () => {
   });
 });
 
-// Khởi tạo lồng quay và 5 vé mẫu
+// Khởi tạo bóng trong 2 lồng cầu & 5 vé mẫu
+populateGlobeBalls("rotorMain", 22, 35, false);
+populateGlobeBalls("rotorSpecial", 12, 12, true);
 latestDrumResult = drawOfficial535();
-renderDrumStatic(latestDrumResult);
+renderTrayStatic(latestDrumResult);
 document.getElementById("btnGenerate").click();
