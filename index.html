@@ -3,32 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vietlott Lotto 5/35 - Quay & Dò Số</title>
+  <title>Vietlott Lotto 5/35 - Quay &amp; Dò Số</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="container">
-    <h1>Vietlott Lotto 5/35</h1>
-    <p class="subtitle">5 số chính (01–35) &amp; 1 số đặc biệt (01–12)</p>
+    <header class="header">
+      <h1>Vietlott Lotto 5/35</h1>
+      <p class="subtitle">2 lồng quay độc lập: <strong>5 số chính (01–35)</strong> &amp; <strong>1 số đặc biệt (01–12)</strong></p>
+    </header>
 
     <section class="card">
-      <h2>1. Quay bộ số gợi ý</h2>
+      <h2>1. Lồng quay mô phỏng (13h00 &amp; 21h00)</h2>
+      <div class="drum-stage">
+        <div class="drum-group">
+          <span class="drum-label">5 Số Chính (01–35)</span>
+          <div id="drumMain" class="drum-balls"></div>
+        </div>
+        <div class="drum-divider">+</div>
+        <div class="drum-group">
+          <span class="drum-label">Số Đặc Biệt (01–12)</span>
+          <div id="drumSpecial" class="drum-balls"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="btnLiveDraw">Quay mô phỏng 6 bóng</button>
+        <button id="btnUseAsResult" class="secondary">Dùng kết quả này để dò</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Tạo bộ số / Bao số 5/35</h2>
       <div class="controls">
         <label>
           Số bộ vé:
           <input type="number" id="ticketCount" min="1" max="20" value="5" />
         </label>
-        <button id="btnGenerate">Quay số ngay</button>
+        <label>
+          Bao số chính (5–10 số, 0 = quay ngẫu nhiên):
+          <input type="text" id="baoMainInput" placeholder="VD: 04, 11, 18, 25, 31, 35" />
+        </label>
+        <label>
+          Bao đặc biệt (1–12, trống = ngẫu nhiên):
+          <input type="text" id="baoSpecialInput" placeholder="VD: 03, 09" />
+        </label>
+        <button id="btnGenerate">Tạo vé 5/35</button>
       </div>
       <div id="generatedList" class="ticket-list"></div>
     </section>
 
     <section class="card">
-      <h2>2. Dò kết quả kỳ quay</h2>
+      <h2>3. Dò kết quả kỳ quay</h2>
       <div class="controls">
-        <input type="text" id="winningMain" placeholder="5 số chính, vd: 03, 12, 19, 27, 34" />
-        <input type="number" id="winningSpecial" min="1" max="12" placeholder="Đặc biệt (01-12)" />
-        <button id="btnCheck">Dò các bộ số đã quay</button>
+        <input type="text" id="winningMain" placeholder="5 số chính (01–35), vd: 03, 12, 19, 27, 34" />
+        <input type="number" id="winningSpecial" min="1" max="12" placeholder="Đặc biệt (01–12)" />
+        <button id="btnCheck">Dò kết quả</button>
       </div>
       <div id="checkResults" class="check-results"></div>
     </section>
