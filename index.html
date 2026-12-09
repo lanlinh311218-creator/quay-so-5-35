@@ -3,135 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phân Tích &amp; Quay Số Vietlott 5/35</title>
+  <title>Vietlott Lotto 5/35 - Quay & Dò Số</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="container">
-    <header class="header">
-      <div>
-        <h1>Phân Tích &amp; Quay Số 5/35</h1>
-        <p id="summaryLine" class="subtitle">Đang khởi tạo dữ liệu...</p>
-      </div>
-      <div class="controls-inline">
+    <h1>Vietlott Lotto 5/35</h1>
+    <p class="subtitle">5 số chính (01–35) &amp; 1 số đặc biệt (01–12)</p>
+
+    <section class="card">
+      <h2>1. Quay bộ số gợi ý</h2>
+      <div class="controls">
         <label>
-          Kỳ mục tiêu
-          <input id="targetDraw" type="number" min="1" value="1036" />
+          Số bộ vé:
+          <input type="number" id="ticketCount" min="1" max="20" value="5" />
         </label>
-        <label>
-          Số bộ gợi ý
-          <input id="numSuggestions" type="number" min="1" max="20" value="10" />
-        </label>
-        <button id="btnRun" type="button" class="btn btn-primary">Phân tích lại</button>
+        <button id="btnGenerate">Quay số ngay</button>
       </div>
-    </header>
-
-    <section class="panel spin-panel">
-      <div class="spin-header">
-        <h2>Quay Số Trực Tiếp</h2>
-        <span id="spinStatus" class="status-badge">Sẵn sàng</span>
-      </div>
-
-      <div class="balls-stage">
-        <div class="ball-group">
-          <div class="group-label">5 số chính (01 - 35)</div>
-          <div id="spinMainBalls" class="balls-row">
-            <span class="ball-lg">--</span>
-            <span class="ball-lg">--</span>
-            <span class="ball-lg">--</span>
-            <span class="ball-lg">--</span>
-            <span class="ball-lg">--</span>
-          </div>
-        </div>
-        <div class="ball-group">
-          <div class="group-label">Số đặc biệt (01 - 12)</div>
-          <div id="spinSpBall" class="balls-row">
-            <span class="ball-lg sp">--</span>
-          </div>
-        </div>
-      </div>
-
-      <p id="spinMeta" class="spin-meta">Bấm "Quay ngay" để lọc bộ số mới cho kỳ 1036 (tối đa trùng 2 số chính với kỳ cũ).</p>
-
-      <div class="spin-actions">
-        <button id="btnSpin" type="button" class="btn btn-primary">Quay ngay</button>
-        <button id="btnAddToSuggestions" type="button" class="btn btn-secondary">Đưa vào gợi ý</button>
-      </div>
+      <div id="generatedList" class="ticket-list"></div>
     </section>
 
-    <section class="panel">
-      <h2>Danh Sách Bộ Số Gợi Ý</h2>
-      <div id="suggestionCards" class="cards-grid"></div>
-    </section>
-
-    <section class="panel">
-      <h2>Tra Cứu Kỳ Đã Quay</h2>
-      <div class="lookup-row">
-        <input id="lookupDraw" type="text" placeholder="Nhập mã kỳ (VD: 01035 hoặc 1035)" />
-        <button id="btnLookup" type="button" class="btn btn-secondary">Tra cứu</button>
+    <section class="card">
+      <h2>2. Dò kết quả kỳ quay</h2>
+      <div class="controls">
+        <input type="text" id="winningMain" placeholder="5 số chính, vd: 03, 12, 19, 27, 34" />
+        <input type="number" id="winningSpecial" min="1" max="12" placeholder="Đặc biệt (01-12)" />
+        <button id="btnCheck">Dò các bộ số đã quay</button>
       </div>
-      <p id="lookupResult" class="lookup-result"></p>
-    </section>
-
-    <section class="panel">
-      <h2>Thống Kê Tần Suất &amp; Số Ngày Gan</h2>
-      <div class="tables-grid">
-        <div class="table-box">
-          <h3>Top 10 Số Chính Xuất Hiện Nhiều</h3>
-          <table id="tblMainFreq">
-            <thead>
-              <tr><th>Số</th><th>Tần suất</th><th>Gan</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-
-        <div class="table-box">
-          <h3>Top 10 Số Chính Gan Lâu Nhất</h3>
-          <table id="tblMainGan">
-            <thead>
-              <tr><th>Số</th><th>Gan</th><th>Tần suất</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-
-        <div class="table-box">
-          <h3>Top 10 Số Đặc Biệt Nhiều</h3>
-          <table id="tblSpFreq">
-            <thead>
-              <tr><th>Số</th><th>Tần suất</th><th>Gan</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-
-        <div class="table-box">
-          <h3>Top 10 Số Đặc Biệt Gan Nhất</h3>
-          <table id="tblSpGan">
-            <thead>
-              <tr><th>Số</th><th>Gan</th><th>Tần suất</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2>Bổ Sung / Dán Dữ Liệu Kỳ Mới</h2>
-      <textarea
-        id="rawDraws"
-        rows="6"
-        placeholder="Dán dữ liệu kỳ mới theo định dạng:&#10;28/11/2026&#9;01035&#10;0109122634|10"
-      ></textarea>
-      <div class="spin-actions">
-        <button id="btnClear" type="button" class="btn btn-secondary">Xóa ô nhập &amp; chạy lại</button>
-      </div>
-      <ul id="auditList" class="audit-list"></ul>
+      <div id="checkResults" class="check-results"></div>
     </section>
   </div>
 
-  <script src="script.js" defer></script>
+  <script src="script.js"></script>
 </body>
 </html>
